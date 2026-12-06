@@ -89,8 +89,14 @@ def parse_articles_xml(xml_text):
         for aid in art.findall("PubmedData/ArticleIdList/ArticleId"):
             if aid.get("IdType") == "doi":
                 doi = _text(aid)
-        ncts = [_text(a) for a in article.findall("DataBankList/DataBank/AccessionNumberList/AccessionNumber")
-                if _text(a).upper().startswith("NCT")]
+        ncts = []
+        for db_node in article.findall("DataBankList/DataBank"):
+            db_name = _text(db_node.find("DataBankName")).strip().lower()
+            if db_name == "clinicaltrials.gov":
+                for acc in db_node.findall("AccessionNumberList/AccessionNumber"):
+                    val = _text(acc).strip().upper()
+                    if re.fullmatch(r"NCT\d{8}", val) and val not in ncts:
+                        ncts.append(val)
         articles.append({
             "pmid": _text(cit.find("PMID")),
             "title": _text(article.find("ArticleTitle")),

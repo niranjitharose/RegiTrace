@@ -13,6 +13,9 @@ def connect():
         import psycopg
     except ImportError:
         raise SystemExit('psycopg is not installed. Run:  pip install "psycopg[binary]"')
+    database_url = os.getenv("DATABASE_URL")
+    if database_url:
+        return psycopg.connect(database_url)
     return psycopg.connect(host=os.getenv("PGHOST", "localhost"), port=os.getenv("PGPORT", "5432"),
                            user=os.getenv("PGUSER", "postgres"), password=os.getenv("PGPASSWORD", ""),
                            dbname=os.getenv("PGDATABASE", "regitrace"))
